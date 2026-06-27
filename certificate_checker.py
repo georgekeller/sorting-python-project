@@ -169,29 +169,13 @@ def extract_pdf_info(pdf_path):
     unable_flags = []  # Lista pentru a stoca fragmentele de avertizare gasite
 
     # Parcurge fiecare tipar de avertizare
-    for pattern in UNABLE_TO_TEST_PATTERNS:
-        # re.findall() gaseste TOATE aparitiile tiparului in text
-        found = re.findall(pattern, full_text, re.IGNORECASE)
-        if found:
-            for f in found:
-                # Gaseste UNDE in text apare aceasta fraza
-                start = full_text.lower().find(f.lower() if isinstance(f, str) else f)
-                # Ia putin text din jur pentru context (40 caractere inainte, 60 dupa)
-                # max(0, ...) se asigura ca nu mergem inainte de inceputul textului
-                snippet_start = max(0, start - 40)
-                snippet_end = min(len(full_text), start + 60)
-                # Adauga fragmentul, inlocuind newline-urile cu spatii pentru afisare curata
-                unable_flags.append(full_text[snippet_start:snippet_end].replace("\n", " ").strip())
-
-    # A doua trecere folosind re.finditer() pentru a prinde orice am fi ratat
     # finditer ne da pozitia exacta a fiecarei potriviri
     for pattern in UNABLE_TO_TEST_PATTERNS:
-        matches = list(re.finditer(pattern, full_text, re.IGNORECASE))
-        for m in matches:
+        for m in re.finditer(pattern, full_text, re.IGNORECASE):
+            # Ia putin text din jur pentru context (40 caractere inainte, 60 dupa)
             snippet_start = max(0, m.start() - 40)
             snippet_end = min(len(full_text), m.end() + 60)
             snippet = full_text[snippet_start:snippet_end].replace("\n", " ").strip()
-            # Adauga doar daca nu avem deja exact acest fragment
             if snippet not in unable_flags:
                 unable_flags.append(snippet)
 
