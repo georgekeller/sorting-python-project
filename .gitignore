@@ -1,0 +1,14 @@
+# Data files (contain client data - never commit)
+*.pdf
+*.xlsx
+*.xls
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
